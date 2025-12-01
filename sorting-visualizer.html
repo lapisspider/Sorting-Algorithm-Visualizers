@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sorting Visualizer</title>
+<style>
+  body { text-align: center; background: #00072d; color: #fff; }
+  canvas { background: #222; display: block; margin: 20px auto; }
+  button { margin: 5px; padding: 10px 20px; font-size: 16px; border-radius: 8px;}
+</style>
+</head>
+<body>
+  <h1>Sorting Algorithm Visualizer</h1>
+  <button onclick="shuffleArray()">Shuffle</button>
+  <button onclick="bubbleSort()">Bubble Sort</button>
+  <button onclick="selectionSort()">Selection Sort </button>
+  <button onclick="insertionSort()">Insertion Sort </button>
+  <canvas id="canvas" width="800" height="400"></canvas>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    let array = [];
+    const size = 50;
+    const delay = ms => new Promise(res => setTimeout(res, ms));
+
+    function shuffleArray() {
+      array = Array.from({length: size}, () => Math.floor(Math.random() * canvas.height));
+      drawArray();
+    }
+
+    function drawArray(colors=[]) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const barWidth = canvas.width / array.length;
+      array.forEach((val, i) => {
+        ctx.fillStyle = colors[i] || 'skyblue';
+        ctx.fillRect(i * barWidth, canvas.height - val, barWidth - 2, val);
+      });
+    }
+
+    async function bubbleSort() {
+      for (let i = 0; i < array.length; i++) {
+        for (let j = 0; j < array.length - i - 1; j++) {
+          if (array[j] > array[j + 1]) {
+            [array[j], array[j + 1]] = [array[j + 1], array[j]];
+            drawArray(Array(array.length).fill().map((_, k) => k === j || k === j+1 ? 'red' : k > array.length - i - 1  ? 'lime' : 'skyblue'));
+            await delay(50);
+          }
+        }
+      }
+      drawArray(Array(array.length).fill('lime'));
+    }
+	
+	async function selectionSort() {
+		for(let i = 0; i < array.length - 1; i++) {
+			let min = i;
+		
+			for(let j = i+1; j < array.length; j++) {
+			drawArray(Array(array.length).fill().map((_, k) => k === min ? 'yellow' : k === j ? 'red' : k < i ? 'lime' : 'skyblue'));
+			await delay(30)
+				if (array[j] < array [min]){
+					min = j;
+				}
+			}
+			if(min !== i) {
+			[array[min], array[i]] = [array[i], array[min]];
+			drawArray(Array(array.length).fill().map((_, k) => k === min || k === i ? 'lime' : 'skyblue'));
+			await delay(50);
+			}
+		}
+        drawArray(Array(array.length).fill('lime'));		
+	}
+	
+	async function insertionSort() {
+		for(let i = 1; i < array.length; i++) {
+			let value = array[i];
+			let j = i - 1;
+		
+		    drawArray(Array(array.length).fill().map((_, k) => k === i ? 'yellow' : k < i ? 'lime' : 'skyblue'));
+			while(j >= 0 && array[j] > value) {
+				drawArray(Array(array.length).fill().map((_, k) =>  k === j + 1 ? 'yellow' : k === i ? 'red' : k < i ? 'lime' : 'skyblue'));
+				await delay(30)
+				array[j+1] = array[j];
+				j = j - 1;
+			}
+			array[j+1] = value
+			drawArray(Array(array.length).fill().map((_, k) => k < i ? 'lime' : 'skyblue'));
+			await delay(100);
+		}
+        drawArray(Array(array.length).fill('lime'));
+	}
+
+    shuffleArray();
+  </script>
+</body>
+</html>
